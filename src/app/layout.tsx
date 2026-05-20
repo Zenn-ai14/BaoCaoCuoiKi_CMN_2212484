@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/common/Header";
 import { Footer } from "@/components/common/Footer";
 import { Toaster } from "@/components/ui/sonner";
+import { MinigameWidget } from "@/components/common/MinigameWidget";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,7 +37,9 @@ export default function RootLayout({
         <main className="flex-1 flex flex-col">{children}</main>
         <Footer />
         <Toaster />
+        <MinigameWidget />
       </body>
     </html>
   );
 }
+

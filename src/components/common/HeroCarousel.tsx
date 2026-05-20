@@ -138,7 +138,7 @@ export function HeroCarousel({ books }: HeroCarouselProps) {
                         className="w-full h-full"
                       >
                         <Image
-                          src={book.cover_image_url || "/placeholder-book.jpg"}
+                          src={book.cover_image_url || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=800&auto=format&fit=crop'}
                           alt={book.title}
                           fill
                           className="object-cover object-center md:object-contain md:p-12"

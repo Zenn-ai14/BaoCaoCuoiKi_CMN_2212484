@@ -7,7 +7,8 @@ import {
   BookOpen, 
   Tags, 
   ShoppingCart, 
-  Users 
+  Users,
+  BookMarked
 } from 'lucide-react'
 
 const navItems = [
@@ -16,6 +17,7 @@ const navItems = [
   { name: 'Danh mục', href: '/admin/categories', icon: Tags },
   { name: 'Đơn hàng', href: '/admin/orders', icon: ShoppingCart },
   { name: 'Người dùng', href: '/admin/users', icon: Users },
+  { name: 'Blog', href: '/admin/blog', icon: BookMarked },
 ]
 
 export function AdminSidebar() {

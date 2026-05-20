@@ -1,13 +1,18 @@
 import { createClient } from '@/lib/supabase/server'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Star, ShoppingCart, User } from 'lucide-react'
+import { Star, ShoppingCart, User, BookOpen } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import ReviewForm from './ReviewForm'
 import AddToCartButton from './AddToCartButton'
 import WishlistButton from './WishlistButton'
+import ReadSampleButton from './ReadSampleButton'
+import { ReadingStatusSelect } from './ReadingStatusSelect'
 import { getWishlistIds } from '@/lib/actions/wishlist'
+import { getReadingStatus } from '@/lib/actions/reading-list'
+import { BookCard } from '@/components/books/BookCard'
+import { Book } from '@/types'
 
 export default async function BookDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -16,6 +21,9 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
   // Fetch wishlist IDs to check if current book is wishlisted
   const wishlistIds = await getWishlistIds()
   const isWishlisted = wishlistIds.includes(id)
+
+  // Lấy trạng thái đọc sách
+  const readingStatus = await getReadingStatus(id)
 
   // Lấy chi tiết sách
   const { data: book, error } = await supabase
@@ -35,6 +43,16 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
     .eq('book_id', id)
     .order('created_at', { ascending: false })
 
+  // Lấy sách cùng thể loại
+  const { data: similarBooksData } = await supabase
+    .from('books')
+    .select('*')
+    .eq('category_id', book.category_id)
+    .neq('id', id)
+    .limit(4)
+    
+  const similarBooks: Book[] = similarBooksData || []
+
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price)
   }
@@ -51,14 +69,14 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-5xl">
       <div className="mb-6">
-        <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+        <Link href="/" className="text-sm text-muted-foreground hover:text-foreground font-bold">
           &larr; Quay lại trang chủ
         </Link>
       </div>
 
       {/* Chi tiết sách */}
       <div className="grid md:grid-cols-2 gap-8 mb-12">
-        <div className="bg-muted rounded-lg overflow-hidden aspect-[3/4] max-w-md mx-auto w-full relative shadow-md">
+        <div className="bg-muted rounded-2xl overflow-hidden aspect-[3/4] max-w-md mx-auto w-full relative shadow-md">
           {book.cover_image_url ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img src={book.cover_image_url} alt={book.title} className="w-full h-full object-cover" />
@@ -77,7 +95,12 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
               </Badge>
             )}
             <h1 className="text-3xl md:text-4xl font-bold mb-2">{book.title}</h1>
-            <p className="text-xl text-muted-foreground">Tác giả: {book.author}</p>
+            <p className="text-xl text-muted-foreground">
+              Tác giả:{' '}
+              <Link href={`/authors/${encodeURIComponent(book.author)}`} className="text-primary hover:underline font-semibold">
+                {book.author}
+              </Link>
+            </p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -89,7 +112,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
                 />
               ))}
             </div>
-            <span className="text-sm text-muted-foreground">
+            <span className="text-sm text-muted-foreground font-medium">
               ({book.average_rating || 0} / 5) - {reviews?.length || 0} đánh giá
             </span>
           </div>
@@ -112,10 +135,32 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
 
           <div className="flex flex-wrap gap-4">
             <AddToCartButton book={book as any} />
-            <WishlistButton bookId={book.id} isWishlistedInitial={isWishlisted} />
+            <div className="flex gap-3 w-full sm:w-auto">
+              <WishlistButton bookId={book.id} isWishlistedInitial={isWishlisted} />
+              <ReadingStatusSelect bookId={book.id} initialStatus={readingStatus} />
+            </div>
+            {book.sample_url && <ReadSampleButton sampleUrl={book.sample_url} title={book.title} />}
           </div>
         </div>
       </div>
+
+      {/* Sách cùng thể loại */}
+      {similarBooks.length > 0 && (
+        <div className="mt-16 mb-16 space-y-6">
+          <div className="flex items-center justify-between border-b pb-4">
+            <h2 className="text-2xl font-bold">Sách cùng thể loại</h2>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {similarBooks.map((similarBook) => (
+              <BookCard 
+                key={similarBook.id} 
+                book={similarBook} 
+                isWishlistedInitial={wishlistIds.includes(similarBook.id)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Khu vực đánh giá */}
       <div className="mt-16 space-y-8">

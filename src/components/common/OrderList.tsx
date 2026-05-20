@@ -135,8 +135,8 @@ function OrderCard({ order, index }: { order: any, index: number }) {
                 {/* Order Footer - Actions */}
                 <div className="p-6 bg-zinc-50 border-t border-border/50 flex flex-col sm:flex-row justify-end items-center gap-4">
                   <div className="flex gap-3 w-full sm:w-auto">
-                    <Button variant="outline" size="sm" className="flex-1 sm:flex-none rounded-full font-bold text-xs h-10 px-6">
-                      Chi tiết đơn hàng
+                    <Button asChild variant="outline" size="sm" className="flex-1 sm:flex-none rounded-full font-bold text-xs h-10 px-6">
+                      <Link href={`/orders/${order.id}`}>Chi tiết đơn hàng</Link>
                     </Button>
                     <Button variant="default" size="sm" className="flex-1 sm:flex-none rounded-full font-bold text-xs h-10 px-6 shadow-lg shadow-primary/20">
                       Mua lại

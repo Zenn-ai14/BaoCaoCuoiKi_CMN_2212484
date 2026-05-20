@@ -87,7 +87,7 @@ export function Navbar({ user, initialWishlistCount = 0 }: NavbarProps) {
       onMouseLeave={() => setShowSuggestions(false)}
     >
       <div className="container mx-auto flex items-center justify-between px-4">
-        {/* Left Section: Logo */}
+        {/* Left Section: Logo & Desktop Nav */}
         <div className="flex items-center gap-6 lg:gap-10">
           <Link href="/" className="flex items-center space-x-2.5 group shrink-0">
             <div className="relative">
@@ -98,30 +98,41 @@ export function Navbar({ user, initialWishlistCount = 0 }: NavbarProps) {
             </div>
             <span className={cn(
               "hidden sm:inline-block font-bold text-2xl tracking-tight transition-colors",
-              isScrolled ? "text-foreground" : "text-foreground"
+              isScrolled ? "text-foreground" : "text-zinc-900 dark:text-white"
             )}>
               Book<span className="text-primary">Shop</span>
             </span>
           </Link>
-          
-          <div className="hidden lg:flex gap-1">
-            {[
-              { name: 'Trang chủ', href: '/' },
-              { name: 'Sách', href: '/books' },
-            ].map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={cn(
-                  "relative px-4 py-2 text-sm font-medium transition-all rounded-full group overflow-hidden",
-                  isScrolled ? "text-muted-foreground" : "text-zinc-700 dark:text-zinc-300"
-                )}
-              >
-                <span className="relative z-10 group-hover:text-primary transition-colors">{item.name}</span>
-                <span className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors duration-300" />
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-1/2" />
-              </Link>
-            ))}
+
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-1">
+            <Link 
+              href="/" 
+              className={cn(
+                "px-4 py-2 rounded-full text-sm font-bold transition-all",
+                isScrolled ? "hover:bg-muted" : "hover:bg-white/10 text-zinc-700 dark:text-white/80 hover:text-zinc-900"
+              )}
+            >
+              Trang chủ
+            </Link>
+            <Link 
+              href="/books" 
+              className={cn(
+                "px-4 py-2 rounded-full text-sm font-bold transition-all",
+                isScrolled ? "hover:bg-muted" : "hover:bg-white/10 text-zinc-700 dark:text-white/80 hover:text-zinc-900"
+              )}
+            >
+              Cửa hàng
+            </Link>
+            <Link 
+              href="/blog" 
+              className={cn(
+                "px-4 py-2 rounded-full text-sm font-bold transition-all",
+                isScrolled ? "hover:bg-muted" : "hover:bg-white/10 text-zinc-700 dark:text-white/80 hover:text-zinc-900"
+              )}
+            >
+              Blog
+            </Link>
           </div>
         </div>
 
@@ -157,7 +168,7 @@ export function Navbar({ user, initialWishlistCount = 0 }: NavbarProps) {
                       >
                         <div className="relative h-12 w-9 shrink-0 overflow-hidden rounded-md border bg-muted">
                           <Image
-                            src={book.cover_image_url || "/placeholder-book.jpg"}
+                            src={book.cover_image_url || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=800&auto=format&fit=crop'}
                             alt={book.title}
                             fill
                             className="object-cover"

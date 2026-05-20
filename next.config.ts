@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'www.reader.com.vn',
       },
+      {
+        protocol: 'https',
+        hostname: 'www.bing.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.fbcdn.net',
+      },
     ],
   },
   experimental: {

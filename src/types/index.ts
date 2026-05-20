@@ -22,6 +22,7 @@ export interface Book {
   stock_quantity: number;
   cover_image_url?: string;
   category_id?: string;
+  sample_url?: string;
   average_rating: number;
   created_at: string;
 }
@@ -33,3 +34,13 @@ export interface CartItem {
   quantity: number;
   cover_image_url?: string;
 }
+
+export interface Voucher {
+  id: string;
+  user_id: string;
+  code: string;
+  discount_percent: number;
+  is_used: boolean;
+  created_at: string;
+}
+

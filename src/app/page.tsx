@@ -3,10 +3,11 @@ import { Book } from '@/types'
 import { BookCard } from '@/components/books/BookCard'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { ArrowRight, BookOpen } from 'lucide-react'
+import { ArrowRight, BookOpen, Zap } from 'lucide-react'
 import { HeroCarousel } from '@/components/common/HeroCarousel'
 import { getLatestBooks } from '@/lib/actions/book'
 import { getWishlistIds } from '@/lib/actions/wishlist'
+import { CountdownTimer } from '@/components/common/CountdownTimer'
 
 export const revalidate = 3600 // Revalidate the page every hour
 
@@ -18,6 +19,26 @@ export default async function Home() {
 
   // Fetch latest books for Carousel (limit 5)
   const carouselBooks = await getLatestBooks()
+
+  // Fetch active flash sale campaign
+  const now = new Date().toISOString()
+  const { data: activeCampaign } = await supabase
+    .from('campaigns')
+    .select('*, campaign_books(book_id)')
+    .eq('is_active', true)
+    .lte('start_at', now)
+    .gte('end_at', now)
+    .single()
+
+  let flashSaleBooks: Book[] = []
+  if (activeCampaign) {
+    const bookIds = activeCampaign.campaign_books.map((cb: any) => cb.book_id)
+    const { data: flashBooks } = await supabase
+      .from('books')
+      .select('*')
+      .in('id', bookIds)
+    flashSaleBooks = flashBooks || []
+  }
 
   // Fetch latest books
   const { data: latestBooks, error } = await supabase
@@ -34,6 +55,52 @@ export default async function Home() {
       <section className="py-8 md:py-12 container mx-auto px-4">
         {carouselBooks.length > 0 && <HeroCarousel books={carouselBooks} />}
       </section>
+
+      {/* Flash Sale Section */}
+      {activeCampaign && flashSaleBooks.length > 0 && (
+        <section className="py-12 bg-rose-50 dark:bg-rose-950/20 border-y border-rose-100 dark:border-rose-900/30 overflow-hidden relative">
+          <div className="container mx-auto px-4 relative z-10">
+            <div className="flex flex-col md:flex-row items-center justify-between mb-10 gap-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-rose-500 p-3 rounded-2xl shadow-lg shadow-rose-500/40 animate-bounce">
+                  <Zap className="h-8 w-8 text-white fill-white" />
+                </div>
+                <div>
+                  <h2 className="text-3xl font-black tracking-tight text-rose-600 uppercase italic">Flash Sale</h2>
+                  <p className="text-muted-foreground font-bold">{activeCampaign.title}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4 bg-background/50 backdrop-blur-md p-4 rounded-3xl border border-rose-200 dark:border-rose-800 shadow-xl">
+                <span className="text-sm font-black uppercase text-rose-500">Kết thúc sau:</span>
+                <CountdownTimer endDate={activeCampaign.end_at} />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+              {flashSaleBooks.map((book) => (
+                <div key={book.id} className="relative group">
+                  <div className="absolute -top-2 -right-2 z-20 bg-rose-600 text-white font-black px-3 py-1.5 rounded-xl text-sm shadow-lg rotate-12 group-hover:rotate-0 transition-transform">
+                    -{activeCampaign.discount_percent}%
+                  </div>
+                  <BookCard 
+                    book={{
+                      ...book,
+                      price: book.price * (1 - activeCampaign.discount_percent / 100)
+                    }} 
+                    isWishlistedInitial={wishlistIds.includes(book.id)}
+                  />
+                  <div className="mt-2 text-center">
+                    <span className="text-xs line-through text-muted-foreground font-bold">
+                      {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(book.price)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Latest Books Section */}
       <section className="py-16 md:py-24 container mx-auto px-4">

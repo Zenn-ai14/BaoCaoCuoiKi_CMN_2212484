@@ -26,7 +26,8 @@ import {
   ChevronRight,
   LogOut,
   Lock,
-  Phone
+  Phone,
+  BookMarked
 } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
@@ -99,6 +100,52 @@ export default function ProfilePage() {
     ? user.full_name.charAt(0).toUpperCase()
     : user.email.charAt(0).toUpperCase()
 
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return
+    const file = e.target.files[0]
+    
+    // Check file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Lỗi', { description: 'Kích thước ảnh tối đa là 2MB.' })
+      return
+    }
+
+    const toastId = toast.loading('Đang tải ảnh lên...')
+    
+    try {
+      const supabase = createClient()
+      const fileExt = file.name.split('.').pop()
+      const fileName = `${user.id}/${Math.random()}.${fileExt}`
+
+      // Upload to Supabase Storage
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(fileName, file, { upsert: true })
+
+      if (uploadError) throw uploadError
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(fileName)
+
+      // Update user profile in database
+      const { error: updateError } = await supabase
+        .from('users')
+        .update({ avatar_url: publicUrl })
+        .eq('id', user.id)
+
+      if (updateError) throw updateError
+
+      // Update local state
+      setUser({ ...user, avatar_url: publicUrl })
+      toast.success('Thành công', { id: toastId, description: 'Đã cập nhật ảnh đại diện.' })
+      
+    } catch (error: any) {
+      toast.error('Lỗi tải ảnh', { id: toastId, description: error.message || 'Không thể tải ảnh lên, vui lòng thử lại.' })
+    }
+  }
+
   const handleUpdateProfile = (formData: FormData) => {
     startTransition(async () => {
       const result = await updateProfile(formData)
@@ -150,30 +197,53 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-muted/30 pb-20">
       {/* Profile Header Background */}
-      <div className="h-48 md:h-64 bg-zinc-900 relative">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-transparent"></div>
-        <div className="absolute -bottom-16 left-0 right-0">
+      <div className="relative mb-24 md:mb-16">
+        {/* Banner Image */}
+        <div className="h-56 md:h-80 w-full relative overflow-hidden">
+          <div 
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=2228&auto=format&fit=crop")' }}
+          />
+          <div className="absolute inset-0 bg-primary/20 mix-blend-multiply"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent"></div>
+        </div>
+
+        {/* User Info Overlay */}
+        <div className="absolute bottom-0 translate-y-1/2 left-0 right-0">
           <div className="container mx-auto px-4">
             <div className="flex flex-col md:flex-row items-center md:items-end gap-6">
-              <div className="relative group">
-                <Avatar className="h-32 w-32 md:h-40 md:w-40 border-4 border-background shadow-xl">
+              <div className="relative group z-10">
+                <Avatar className="h-32 w-32 md:h-40 md:w-40 border-4 border-background shadow-2xl">
                   <AvatarImage src={user.avatar_url || ''} alt={user.full_name || user.email} />
                   <AvatarFallback className="text-4xl font-black bg-muted">{initials}</AvatarFallback>
                 </Avatar>
-                <button className="absolute bottom-2 right-2 p-2 bg-primary text-primary-foreground rounded-full shadow-lg hover:scale-110 transition-transform md:opacity-0 md:group-hover:opacity-100">
-                  <Camera className="h-4 w-4" />
-                </button>
+                <div className="absolute bottom-2 right-2 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                  <input
+                    type="file"
+                    id="avatar-upload"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleAvatarUpload}
+                    disabled={isPending}
+                  />
+                  <Label 
+                    htmlFor="avatar-upload" 
+                    className="flex items-center justify-center p-2.5 bg-primary text-primary-foreground rounded-full shadow-lg hover:scale-110 transition-transform cursor-pointer"
+                  >
+                    <Camera className="h-4 w-4" />
+                  </Label>
+                </div>
               </div>
-              <div className="text-center md:text-left mb-2 space-y-1">
-                <div className="flex items-center justify-center md:justify-start gap-3">
-                  <h1 className="text-3xl md:text-4xl font-black tracking-tight text-white md:text-zinc-900 dark:md:text-white">
+              <div className="text-center md:text-left md:mb-4 space-y-1.5 z-10 flex-1">
+                <div className="flex flex-col md:flex-row items-center md:items-center justify-center md:justify-start gap-3">
+                  <h1 className="text-3xl md:text-4xl font-black tracking-tight text-foreground drop-shadow-sm">
                     {user.full_name || 'Thành viên mới'}
                   </h1>
-                  <Badge className="bg-primary/20 text-primary border-none font-bold px-3 py-1">
+                  <Badge className="bg-primary/10 text-primary hover:bg-primary/20 border-none font-bold px-3 py-1.5 rounded-full uppercase tracking-wider text-[10px]">
                     {user.role === 'admin' ? 'Quản trị viên' : 'Thành viên'}
                   </Badge>
                 </div>
-                <p className="text-zinc-400 md:text-muted-foreground font-medium flex items-center justify-center md:justify-start gap-2">
+                <p className="text-muted-foreground font-medium flex items-center justify-center md:justify-start gap-2">
                   <Mail className="h-4 w-4" /> {user.email}
                 </p>
               </div>
@@ -182,7 +252,7 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 mt-24">
+      <div className="container mx-auto px-4 mt-32 md:mt-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           
           {/* Sidebar Navigation */}
@@ -231,7 +301,24 @@ export default function ProfilePage() {
                   <ChevronRight className={cn("h-4 w-4 transition-transform", activeTab === 'security' && "rotate-90")} />
                 </button>
 
-                <Link href="/orders" className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-muted transition-all font-bold text-sm">
+                <button 
+                  onClick={() => setActiveTab('reading-list')}
+                  className={cn(
+                    "w-full flex items-center justify-between p-4 rounded-2xl transition-all font-bold text-sm",
+                    activeTab === 'reading-list' ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "hover:bg-muted"
+                  )}
+                >
+                  <div className="flex items-center gap-3">
+                    <BookMarked className="h-5 w-5" />
+                    <span>Kệ sách cá nhân</span>
+                  </div>
+                  <ChevronRight className={cn("h-4 w-4 transition-transform", activeTab === 'reading-list' && "rotate-90")} />
+                </button>
+
+                <Link 
+                  href="/orders" 
+                  className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-muted transition-all font-bold text-sm"
+                >
                   <div className="flex items-center gap-3">
                     <History className="h-5 w-5" />
                     <span>Lịch sử đơn hàng</span>
@@ -470,6 +557,33 @@ export default function ProfilePage() {
                           </Button>
                         </div>
                       </form>
+                    </div>
+                  </Card>
+                </motion.div>
+              )}
+
+              {/* Tab: Reading List */}
+              {activeTab === 'reading-list' && (
+                <motion.div
+                  key="reading-list"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <Card className="rounded-[2.5rem] border shadow-sm overflow-hidden bg-background">
+                    <div className="p-8 md:p-10">
+                      <div className="flex items-center gap-3 mb-10">
+                        <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
+                          <BookMarked className="h-6 w-6" />
+                        </div>
+                        <div>
+                          <h2 className="text-2xl font-black tracking-tight">Kệ sách cá nhân</h2>
+                          <p className="text-sm font-medium text-muted-foreground">Theo dõi hành trình đọc sách của bạn</p>
+                        </div>
+                      </div>
+
+                      <ReadingListTab />
                     </div>
                   </Card>
                 </motion.div>
