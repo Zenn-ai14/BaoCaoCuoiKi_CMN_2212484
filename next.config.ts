@@ -33,7 +33,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      allowedOrigins: ['localhost:3000', '192.168.1.14:3000']
+      // Allowed origins for server actions. Vercel usually handles this, 
+      // but if you have custom domains, you might need to add them here.
+      // removed restrictive local origins.
     }
   },
   allowedDevOrigins: ['192.168.1.14', 'localhost'],

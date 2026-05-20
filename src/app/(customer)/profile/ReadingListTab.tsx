@@ -4,8 +4,19 @@ import * as React from "react"
 import { BookCard } from "@/components/books/BookCard"
 import { getUserReadingLists } from "@/lib/actions/reading-list"
 import { BookOpen, Bookmark, CheckCircle, Clock } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const ListGrid = ({ items }: { items: any[] }) => (
+  <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+    {items.map((item) => (
+      <BookCard 
+        key={item.books.id} 
+        book={item.books} 
+        isWishlistedInitial={false}
+      />
+    ))}
+  </div>
+)
 
 export function ReadingListTab() {
   const [data, setData] = React.useState<any[]>([])
@@ -44,18 +55,6 @@ export function ReadingListTab() {
       </div>
     )
   }
-
-  const ListGrid = ({ items }: { items: any[] }) => (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-      {items.map((item) => (
-        <BookCard 
-          key={item.books.id} 
-          book={item.books} 
-          isWishlistedInitial={false} // This will be handled by the BookCard internally if we update it, or we can just pass false
-        />
-      ))}
-    </div>
-  )
 
   return (
     <Tabs defaultValue="all" className="w-full">
