@@ -13,6 +13,7 @@ import { getWishlistIds } from '@/lib/actions/wishlist'
 import { getReadingStatus } from '@/lib/actions/reading-list'
 import { BookCard } from '@/components/books/BookCard'
 import { Book } from '@/types'
+import { cn } from '@/lib/utils'
 
 export default async function BookDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
