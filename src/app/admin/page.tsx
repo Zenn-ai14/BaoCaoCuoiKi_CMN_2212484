@@ -83,10 +83,10 @@ export default async function AdminDashboard() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-none shadow-lg shadow-blue-500/5 bg-gradient-to-br from-blue-500/10 to-transparent">
+        <Card className="border-none shadow-lg shadow-teal-500/5 bg-gradient-to-br from-teal-500/10 to-transparent">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Đơn hàng</CardTitle>
-            <div className="p-2 bg-blue-500/20 rounded-lg"><ShoppingCart className="h-4 w-4 text-blue-600" /></div>
+            <div className="p-2 bg-teal-500/20 rounded-lg"><ShoppingCart className="h-4 w-4 text-teal-600" /></div>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-black">{totalOrders || 0}</div>
@@ -103,10 +103,10 @@ export default async function AdminDashboard() {
             <p className="text-xs text-muted-foreground mt-1">Hoạt động: {totalBooks || 0}</p>
           </CardContent>
         </Card>
-        <Card className="border-none shadow-lg shadow-purple-500/5 bg-gradient-to-br from-purple-500/10 to-transparent">
+        <Card className="border-none shadow-lg shadow-rose-500/5 bg-gradient-to-br from-rose-500/10 to-transparent">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Khách hàng</CardTitle>
-            <div className="p-2 bg-purple-500/20 rounded-lg"><Users className="h-4 w-4 text-purple-600" /></div>
+            <div className="p-2 bg-rose-500/20 rounded-lg"><Users className="h-4 w-4 text-rose-600" /></div>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-black">{totalUsers || 0}</div>

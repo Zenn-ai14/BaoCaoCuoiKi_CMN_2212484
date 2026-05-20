@@ -81,23 +81,23 @@ export function Navbar({ user, initialWishlistCount = 0 }: NavbarProps) {
       className={cn(
         "sticky top-0 z-50 w-full transition-all duration-500",
         isScrolled 
-          ? "border-b bg-background/70 backdrop-blur-xl py-3 shadow-[0_2px_20px_-5px_rgba(0,0,0,0.1)]" 
-          : "bg-transparent py-5"
+          ? "glass py-2 shadow-deep" 
+          : "bg-transparent py-4"
       )}
       onMouseLeave={() => setShowSuggestions(false)}
     >
       <div className="container mx-auto flex items-center justify-between px-4">
         {/* Left Section: Logo & Desktop Nav */}
-        <div className="flex items-center gap-6 lg:gap-10">
-          <Link href="/" className="flex items-center space-x-2.5 group shrink-0">
+        <div className="flex items-center gap-8 lg:gap-12">
+          <Link href="/" className="flex items-center space-x-3 group shrink-0">
             <div className="relative">
-              <div className="absolute inset-0 bg-primary/20 blur-lg rounded-full group-hover:bg-primary/40 transition-colors" />
-              <div className="relative bg-primary p-2 rounded-xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 shadow-lg shadow-primary/20">
+              <div className="absolute inset-0 bg-primary/30 blur-xl rounded-full group-hover:bg-primary/50 transition-colors opacity-0 group-hover:opacity-100 duration-500" />
+              <div className="relative bg-primary p-2.5 rounded-2xl transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 shadow-xl shadow-primary/30">
                 <BookOpen className="h-5 w-5 text-primary-foreground" />
               </div>
             </div>
             <span className={cn(
-              "hidden sm:inline-block font-bold text-2xl tracking-tight transition-colors",
+              "hidden sm:inline-block font-heading text-2xl tracking-tight transition-colors",
               isScrolled ? "text-foreground" : "text-zinc-900 dark:text-white"
             )}>
               Book<span className="text-primary">Shop</span>
@@ -105,45 +105,37 @@ export function Navbar({ user, initialWishlistCount = 0 }: NavbarProps) {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
-            <Link 
-              href="/" 
-              className={cn(
-                "px-4 py-2 rounded-full text-sm font-bold transition-all",
-                isScrolled ? "hover:bg-muted" : "hover:bg-white/10 text-zinc-700 dark:text-white/80 hover:text-zinc-900"
-              )}
-            >
-              Trang chủ
-            </Link>
-            <Link 
-              href="/books" 
-              className={cn(
-                "px-4 py-2 rounded-full text-sm font-bold transition-all",
-                isScrolled ? "hover:bg-muted" : "hover:bg-white/10 text-zinc-700 dark:text-white/80 hover:text-zinc-900"
-              )}
-            >
-              Cửa hàng
-            </Link>
-            <Link 
-              href="/blog" 
-              className={cn(
-                "px-4 py-2 rounded-full text-sm font-bold transition-all",
-                isScrolled ? "hover:bg-muted" : "hover:bg-white/10 text-zinc-700 dark:text-white/80 hover:text-zinc-900"
-              )}
-            >
-              Blog
-            </Link>
+          <div className="hidden md:flex items-center gap-2">
+            {[
+              { name: 'Trang chủ', href: '/' },
+              { name: 'Cửa hàng', href: '/books' },
+              { name: 'Blog', href: '/blog' }
+            ].map((link) => (
+              <Link 
+                key={link.name}
+                href={link.href} 
+                className={cn(
+                  "px-5 py-2 rounded-full text-sm font-bold transition-all duration-300 relative group overflow-hidden",
+                  isScrolled 
+                    ? "hover:bg-primary/5 text-muted-foreground hover:text-primary" 
+                    : "text-zinc-700 dark:text-white/80 hover:text-zinc-900 dark:hover:text-white hover:bg-white/10"
+                )}
+              >
+                <span className="relative z-10">{link.name}</span>
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-1/2" />
+              </Link>
+            ))}
           </div>
         </div>
 
         {/* Middle Section: Search Bar with Suggestions */}
-        <div className="flex-1 max-w-md px-4 hidden md:block relative">
+        <div className="flex-1 max-w-md px-6 hidden lg:block relative">
           <form onSubmit={handleSearch} className="relative group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
             <Input
               type="text"
               placeholder="Tìm kiếm sách, tác giả..."
-              className="w-full pl-10 pr-4 h-10 rounded-full bg-muted/50 border-border/50 focus:bg-background transition-all duration-300 focus:ring-primary/20"
+              className="w-full pl-11 pr-4 h-11 rounded-full bg-muted/30 border-border/40 focus:bg-background transition-all duration-500 focus:ring-4 focus:ring-primary/10 border-none shadow-inner"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => searchQuery.length >= 2 && setShowSuggestions(true)}

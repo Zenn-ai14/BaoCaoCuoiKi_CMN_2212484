@@ -67,75 +67,100 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
   const { data: { user } } = await supabase.auth.getUser()
 
   return (
-    <div className="container mx-auto p-4 md:p-8 max-w-5xl">
-      <div className="mb-6">
-        <Link href="/" className="text-sm text-muted-foreground hover:text-foreground font-bold">
-          &larr; Quay lại trang chủ
+    <div className="container mx-auto p-4 md:p-12 max-w-6xl">
+      <div className="mb-10">
+        <Link href="/" className="text-sm text-muted-foreground hover:text-primary font-bold flex items-center gap-2 group transition-colors">
+          <span className="group-hover:-translate-x-1 transition-transform">&larr;</span> Quay lại trang chủ
         </Link>
       </div>
 
       {/* Chi tiết sách */}
-      <div className="grid md:grid-cols-2 gap-8 mb-12">
-        <div className="bg-muted rounded-2xl overflow-hidden aspect-[3/4] max-w-md mx-auto w-full relative shadow-md">
-          {book.cover_image_url ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={book.cover_image_url} alt={book.title} className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-              Không có ảnh bìa
+      <div className="grid lg:grid-cols-12 gap-12 mb-20 items-start">
+        <div className="lg:col-span-5">
+          <div className="relative group">
+            <div className="absolute inset-0 bg-primary/10 blur-[100px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+            <div className="bg-muted rounded-[2.5rem] overflow-hidden aspect-[3/4] w-full relative shadow-deep group-hover:scale-[1.02] transition-transform duration-500 border border-white/20">
+              {book.cover_image_url ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={book.cover_image_url} alt={book.title} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground gap-4">
+                  <BookOpen className="h-16 w-16 opacity-20" />
+                  <span className="font-bold">Không có ảnh bìa</span>
+                </div>
+              )}
+              <div className="absolute inset-0 ring-1 ring-inset ring-black/5 rounded-[2.5rem]" />
             </div>
-          )}
+          </div>
         </div>
 
-        <div className="space-y-6 flex flex-col justify-center">
-          <div>
+        <div className="lg:col-span-7 space-y-8 flex flex-col">
+          <div className="space-y-4">
             {book.categories && (
-              <Badge variant="secondary" className="mb-2">
+              <Badge variant="outline" className="px-4 py-1 rounded-full border-primary/20 text-primary bg-primary/5 font-black tracking-widest text-[10px] uppercase">
                 {(book as any).categories.name}
               </Badge>
             )}
-            <h1 className="text-3xl md:text-4xl font-bold mb-2">{book.title}</h1>
-            <p className="text-xl text-muted-foreground">
-              Tác giả:{' '}
-              <Link href={`/authors/${encodeURIComponent(book.author)}`} className="text-primary hover:underline font-semibold">
-                {book.author}
-              </Link>
-            </p>
+            <h1 className="text-4xl md:text-6xl font-heading leading-tight tracking-tight">{book.title}</h1>
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                <User className="h-5 w-5" />
+              </div>
+              <p className="text-xl text-muted-foreground italic">
+                Tác phẩm của{' '}
+                <Link href={`/authors/${encodeURIComponent(book.author)}`} className="text-foreground font-heading hover:text-primary transition-colors not-italic border-b-2 border-primary/20">
+                  {book.author}
+                </Link>
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="flex text-yellow-400">
+          <div className="flex items-center gap-6 p-4 glass rounded-3xl w-fit">
+            <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((star) => (
                 <Star
                   key={star}
-                  className={`h-5 w-5 ${star <= Math.round(book.average_rating || 0) ? 'fill-current' : 'text-gray-300'}`}
+                  className={`h-5 w-5 ${star <= Math.round(book.average_rating || 0) ? 'fill-amber-400 text-amber-400' : 'text-zinc-200'}`}
                 />
               ))}
             </div>
-            <span className="text-sm text-muted-foreground font-medium">
-              ({book.average_rating || 0} / 5) - {reviews?.length || 0} đánh giá
+            <div className="h-4 w-[1px] bg-border" />
+            <span className="text-sm font-black tracking-tight">
+              {book.average_rating || 5.0} <span className="text-muted-foreground font-bold">/ 5.0</span>
+            </span>
+            <div className="h-4 w-[1px] bg-border" />
+            <span className="text-sm text-muted-foreground font-bold">
+              {reviews?.length || 0} đánh giá
             </span>
           </div>
 
-          <div className="text-3xl font-bold text-primary">
+          <div className="text-5xl font-black text-primary tracking-tighter">
             {formatPrice(book.price)}
           </div>
 
-          <div className="prose prose-sm max-w-none text-muted-foreground">
-            <p>{book.description || 'Chưa có mô tả cho cuốn sách này.'}</p>
+          <div className="prose prose-lg max-w-none text-muted-foreground leading-relaxed">
+            <p className="first-letter:text-5xl first-letter:font-heading first-letter:mr-3 first-letter:float-left first-letter:text-primary">
+              {book.description || 'Chưa có mô tả cho cuốn sách này.'}
+            </p>
           </div>
 
-          <div className="flex items-center gap-4 pt-4 border-t">
-            <span className="text-sm">
-              Tình trạng: <strong className={book.stock_quantity > 0 ? "text-green-600" : "text-red-600"}>
-                {book.stock_quantity > 0 ? `Còn hàng (${book.stock_quantity})` : 'Hết hàng'}
-              </strong>
-            </span>
+          <div className="flex items-center gap-4 py-6 border-y border-border/50">
+            <div className="flex items-center gap-2">
+              <div className={cn(
+                "h-2.5 w-2.5 rounded-full animate-pulse",
+                book.stock_quantity > 0 ? "bg-emerald-500" : "bg-rose-500"
+              )} />
+              <span className="text-sm font-bold uppercase tracking-wider">
+                Tình trạng: <span className={book.stock_quantity > 0 ? "text-emerald-600" : "text-rose-600"}>
+                  {book.stock_quantity > 0 ? `Còn hàng (${book.stock_quantity})` : 'Hết hàng'}
+                </span>
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-wrap gap-5 pt-2">
             <AddToCartButton book={book as any} />
-            <div className="flex gap-3 w-full sm:w-auto">
+            <div className="flex gap-4 w-full sm:w-auto">
               <WishlistButton bookId={book.id} isWishlistedInitial={isWishlisted} />
               <ReadingStatusSelect bookId={book.id} initialStatus={readingStatus} />
             </div>
@@ -146,11 +171,14 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
 
       {/* Sách cùng thể loại */}
       {similarBooks.length > 0 && (
-        <div className="mt-16 mb-16 space-y-6">
-          <div className="flex items-center justify-between border-b pb-4">
-            <h2 className="text-2xl font-bold">Sách cùng thể loại</h2>
+        <div className="mt-24 mb-24 space-y-12">
+          <div className="space-y-3">
+            <Badge variant="outline" className="px-4 py-1 rounded-full border-primary/20 text-primary bg-primary/5 font-black tracking-widest text-[10px] uppercase">
+              Có thể bạn cũng thích
+            </Badge>
+            <h2 className="text-4xl font-heading tracking-tight">Sách cùng thể loại</h2>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {similarBooks.map((similarBook) => (
               <BookCard 
                 key={similarBook.id} 
@@ -163,64 +191,73 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
       )}
 
       {/* Khu vực đánh giá */}
-      <div className="mt-16 space-y-8">
-        <h2 className="text-2xl font-bold border-b pb-4">Đánh giá từ độc giả</h2>
+      <div className="mt-24 space-y-12">
+        <h2 className="text-4xl font-heading tracking-tight border-b pb-8">Đánh giá từ độc giả</h2>
 
-        <div className="grid md:grid-cols-3 gap-8">
-          <div className="md:col-span-1">
-            <Card>
-              <CardContent className="pt-6">
-                <h3 className="font-semibold text-lg mb-4">Gửi đánh giá của bạn</h3>
+        <div className="grid lg:grid-cols-12 gap-12">
+          <div className="lg:col-span-4">
+            <Card className="rounded-[2rem] shadow-soft border-border/50">
+              <CardContent className="pt-8">
+                <h3 className="font-heading text-2xl mb-6">Gửi đánh giá</h3>
                 {user ? (
                   <ReviewForm bookId={book.id} />
                 ) : (
-                  <div className="text-center py-6">
-                    <p className="text-muted-foreground mb-4">Bạn cần đăng nhập để đánh giá.</p>
-                    <Link href={`/login?next=/books/${book.id}`} className="text-primary hover:underline font-medium">
-                      Đăng nhập ngay
-                    </Link>
+                  <div className="text-center py-10 bg-muted/20 rounded-[1.5rem] border border-dashed">
+                    <p className="text-muted-foreground mb-6 font-medium px-4">Đăng nhập để chia sẻ cảm nhận của bạn về cuốn sách này.</p>
+                    <Button asChild className="rounded-full px-8 shadow-deep">
+                      <Link href={`/login?next=/books/${book.id}`}>
+                        Đăng nhập ngay
+                      </Link>
+                    </Button>
                   </div>
                 )}
               </CardContent>
             </Card>
           </div>
 
-          <div className="md:col-span-2 space-y-6">
+          <div className="lg:col-span-8 space-y-8">
             {reviews && reviews.length > 0 ? (
               reviews.map((review) => (
-                <div key={review.id} className="bg-card p-6 rounded-lg border">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 bg-primary/10 rounded-full flex items-center justify-center text-primary">
+                <div key={review.id} className="bg-card p-8 rounded-[2rem] border-border/40 shadow-soft hover:shadow-deep transition-shadow duration-300 relative group">
+                  <div className="flex flex-col sm:flex-row justify-between items-start mb-6 gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
                         {review.users?.avatar_url ? (
                           /* eslint-disable-next-line @next/next/no-img-element */
-                          <img src={review.users.avatar_url} alt="" className="w-full h-full rounded-full object-cover" />
+                          <img src={review.users.avatar_url} alt="" className="w-full h-full rounded-2xl object-cover" />
                         ) : (
-                          <User className="h-5 w-5" />
+                          <User className="h-7 w-7" />
                         )}
                       </div>
                       <div>
-                        <div className="font-medium">{review.users?.full_name || 'Khách'}</div>
-                        <div className="text-xs text-muted-foreground">{formatDate(review.created_at)}</div>
+                        <div className="font-heading text-xl">{review.users?.full_name || 'Khách độc giả'}</div>
+                        <div className="text-xs text-muted-foreground font-bold uppercase tracking-widest">{formatDate(review.created_at)}</div>
                       </div>
                     </div>
-                    <div className="flex text-yellow-400">
+                    <div className="flex gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <Star
                           key={star}
-                          className={`h-4 w-4 ${star <= review.rating ? 'fill-current' : 'text-gray-300'}`}
+                          className={`h-4 w-4 ${star <= review.rating ? 'fill-amber-400 text-amber-400' : 'text-zinc-200'}`}
                         />
                       ))}
                     </div>
                   </div>
-                  <p className="text-muted-foreground text-sm whitespace-pre-line">
-                    {review.comment || <i className="text-gray-400">Không có nhận xét.</i>}
-                  </p>
+                  <div className="relative">
+                    <span className="absolute -top-4 -left-2 text-6xl font-serif text-primary/10 pointer-events-none group-hover:text-primary/20 transition-colors">“</span>
+                    <p className="text-muted-foreground text-base leading-relaxed pl-4 whitespace-pre-line italic">
+                      {review.comment || "Người dùng này không để lại bình luận."}
+                    </p>
+                  </div>
                 </div>
               ))
             ) : (
-              <div className="text-center py-12 bg-muted/30 rounded-lg border border-dashed">
-                <p className="text-muted-foreground">Chưa có đánh giá nào cho cuốn sách này.<br/>Hãy là người đầu tiên!</p>
+              <div className="text-center py-20 glass rounded-[2.5rem] border border-dashed flex flex-col items-center">
+                <div className="bg-muted/50 p-6 rounded-full mb-6">
+                  <Star className="h-10 w-10 text-muted-foreground opacity-20" />
+                </div>
+                <h3 className="text-xl font-heading mb-2">Chưa có đánh giá nào</h3>
+                <p className="text-muted-foreground max-w-sm">Hãy là người đầu tiên chia sẻ cảm nhận về cuốn sách tuyệt vời này!</p>
               </div>
             )}
           </div>
