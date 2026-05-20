@@ -20,11 +20,9 @@ export default function ReadSampleButton({ sampleUrl, title }: ReadSampleButtonP
 
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline" className="flex-1 sm:flex-none">
-          <BookOpenText className="w-4 h-4 mr-2" />
-          Đọc thử
-        </Button>
+      <DialogTrigger render={<Button variant="outline" className="flex-1 sm:flex-none" />}>
+        <BookOpenText className="w-4 h-4 mr-2" />
+        Đọc thử
       </DialogTrigger>
       <DialogContent className="max-w-4xl w-[95vw] h-[85vh] flex flex-col p-0 overflow-hidden">
         <DialogHeader className="p-4 border-b flex-shrink-0">

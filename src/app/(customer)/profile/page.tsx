@@ -31,6 +31,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { ReadingListTab } from './ReadingListTab'
 
 export default function ProfilePage() {
   const [isPending, startTransition] = useTransition()

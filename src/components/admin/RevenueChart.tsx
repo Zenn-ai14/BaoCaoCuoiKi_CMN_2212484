@@ -50,10 +50,9 @@ export function RevenueChart({ data }: RevenueChartProps) {
                 axisLine={false}
                 tickFormatter={(value) => `${value / 1000000}M`}
               />
-              <Tooltip 
-                formatter={(value: number) => [formatValue(value), "Doanh thu"]}
-                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-              />
+              <Tooltip
+                formatter={(value: any) => [formatValue(value as number), "Doanh thu"]}
+                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}              />
               <Bar
                 dataKey="revenue"
                 fill="currentColor"
