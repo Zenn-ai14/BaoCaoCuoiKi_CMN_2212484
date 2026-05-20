@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Star, ShoppingCart, User, BookOpen } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -13,7 +14,6 @@ import { getWishlistIds } from '@/lib/actions/wishlist'
 import { getReadingStatus } from '@/lib/actions/reading-list'
 import { BookCard } from '@/components/books/BookCard'
 import { Book } from '@/types'
-import { cn } from '@/lib/utils'
 
 export default async function BookDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -147,10 +147,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
 
           <div className="flex items-center gap-4 py-6 border-y border-border/50">
             <div className="flex items-center gap-2">
-              <div className={cn(
-                "h-2.5 w-2.5 rounded-full animate-pulse",
-                book.stock_quantity > 0 ? "bg-emerald-500" : "bg-rose-500"
-              )} />
+              <div className={`h-2.5 w-2.5 rounded-full animate-pulse ${book.stock_quantity > 0 ? "bg-emerald-500" : "bg-rose-500"}`} />
               <span className="text-sm font-bold uppercase tracking-wider">
                 Tình trạng: <span className={book.stock_quantity > 0 ? "text-emerald-600" : "text-rose-600"}>
                   {book.stock_quantity > 0 ? `Còn hàng (${book.stock_quantity})` : 'Hết hàng'}
