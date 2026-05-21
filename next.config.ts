@@ -35,6 +35,18 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'th.bing.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'sachhay24h.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'nhasachnamlong.vn',
+      },
+      {
+        protocol: 'https',
         hostname: '*.fbcdn.net',
       },
     ],
