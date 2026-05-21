@@ -2,12 +2,13 @@
 
 import { useCartStore } from '@/lib/store/cart'
 import { createOrder } from '@/lib/actions/order'
+import { validateVoucher } from '@/lib/actions/voucher'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 import Link from 'next/link'
@@ -24,20 +25,45 @@ import {
   NotebookPen, 
   CheckCircle2, 
   Wallet,
-  ArrowRight
+  ArrowRight,
+  Ticket,
+  X
 } from 'lucide-react'
 
 export default function CheckoutPage() {
   const { items, getTotalPrice, clearCart, getTotalItems } = useCartStore()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [mounted, setMounted] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'bank'>('cod')
+  
+  const [voucherCodeInput, setVoucherCodeInput] = useState('')
+  const [appliedVoucher, setAppliedVoucher] = useState<any>(null)
+  const [isValidatingVoucher, setIsValidatingVoucher] = useState(false)
 
   // Prevent hydration mismatch
   useEffect(() => {
     setMounted(true)
-  }, [])
+    
+    // Check for voucher in URL
+    const voucherFromUrl = searchParams.get('voucher')
+    if (voucherFromUrl) {
+      setVoucherCodeInput(voucherFromUrl.toUpperCase())
+      // Trigger validation automatically
+      handleAutoApplyVoucher(voucherFromUrl)
+    }
+  }, [searchParams])
+
+  const handleAutoApplyVoucher = async (code: string) => {
+    const subtotal = getTotalPrice()
+    setIsValidatingVoucher(true)
+    const result = await validateVoucher(code.trim(), subtotal)
+    if (result.success && result.voucher) {
+      setAppliedVoucher(result.voucher)
+    }
+    setIsValidatingVoucher(false)
+  }
 
   if (!mounted) {
     return (
@@ -67,26 +93,63 @@ export default function CheckoutPage() {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price)
   }
 
+  const subtotal = getTotalPrice()
+  let shipping = subtotal > 500000 ? 0 : 30000
+  let discount = 0
+
+  if (appliedVoucher) {
+    if (appliedVoucher.is_freeship) {
+      shipping = 0
+    } else if (appliedVoucher.discount_percent) {
+      discount = (subtotal * appliedVoucher.discount_percent) / 100
+      if (appliedVoucher.max_discount_amount && discount > appliedVoucher.max_discount_amount) {
+        discount = appliedVoucher.max_discount_amount
+      }
+    } else if (appliedVoucher.discount_amount) {
+      discount = appliedVoucher.discount_amount
+    }
+    if (discount > subtotal) discount = subtotal
+  }
+
+  const total = subtotal + shipping - discount
+
+  const handleApplyVoucher = async () => {
+    if (!voucherCodeInput.trim()) return
+    
+    setIsValidatingVoucher(true)
+    const result = await validateVoucher(voucherCodeInput.trim(), subtotal)
+    
+    if (result.success && result.voucher) {
+      setAppliedVoucher(result.voucher)
+      toast.success('Áp dụng mã giảm giá thành công!')
+    } else {
+      toast.error(result.error || 'Mã giảm giá không hợp lệ')
+      setAppliedVoucher(null)
+    }
+    setIsValidatingVoucher(false)
+  }
+
+  const handleRemoveVoucher = () => {
+    setAppliedVoucher(null)
+    setVoucherCodeInput('')
+    toast.info('Đã gỡ mã giảm giá')
+  }
+
   const handleCheckout = (formData: FormData) => {
     startTransition(async () => {
       try {
-        // Clear cart locally before redirection since createOrder will redirect on server
         const currentItems = [...items]
         const currentTotal = getTotalPrice()
         
-        const result = await createOrder(currentItems, currentTotal)
+        const result = await createOrder(currentItems, currentTotal, appliedVoucher?.code)
         
         if (result?.error) {
           toast.error('Lỗi đặt hàng', { description: result.error })
           return
         }
 
-        // The clearCart() here might not be reached if redirect happens inside createOrder
-        // but createOrder uses redirect() which throws a special error that Next.js catches.
-        // If createOrder is successful, the page will redirect.
         clearCart()
       } catch (error: any) {
-        // Next.js redirect() throws an error, we should not toast if it's a redirect
         if (error.message === 'NEXT_REDIRECT') {
           clearCart()
           throw error
@@ -95,10 +158,6 @@ export default function CheckoutPage() {
       }
     })
   }
-
-  const subtotal = getTotalPrice()
-  const shipping = subtotal > 500000 ? 0 : 30000
-  const total = subtotal + shipping
 
   return (
     <div className="min-h-screen bg-muted/30 pb-20">
@@ -330,6 +389,43 @@ export default function CheckoutPage() {
                 </div>
               </Card>
 
+              {/* Voucher Card */}
+              <Card className="rounded-[2.5rem] border shadow-sm bg-background overflow-hidden">
+                <div className="p-6">
+                  <h3 className="font-black text-sm mb-4 flex items-center gap-2">
+                    <Ticket className="h-4 w-4 text-primary" /> Mã giảm giá
+                  </h3>
+                  
+                  {appliedVoucher ? (
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-primary/10 border border-primary/20">
+                      <div>
+                        <p className="font-bold text-primary">{appliedVoucher.code}</p>
+                        <p className="text-xs text-muted-foreground">Đã áp dụng thành công</p>
+                      </div>
+                      <Button variant="ghost" size="icon" onClick={handleRemoveVoucher} className="h-8 w-8 hover:bg-primary/20 hover:text-primary">
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <Input 
+                        placeholder="Nhập mã giảm giá" 
+                        value={voucherCodeInput}
+                        onChange={(e) => setVoucherCodeInput(e.target.value.toUpperCase())}
+                        className="rounded-xl h-10"
+                      />
+                      <Button 
+                        onClick={handleApplyVoucher}
+                        disabled={!voucherCodeInput.trim() || isValidatingVoucher}
+                        className="rounded-xl h-10 px-4"
+                      >
+                        {isValidatingVoucher ? '...' : 'Áp dụng'}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </Card>
+
               {/* Total Card - Reusing the Pink Theme or similar modern style */}
               <Card className="rounded-[2.5rem] bg-pink-50/80 backdrop-blur-sm border border-pink-200 shadow-xl shadow-pink-200/50 overflow-hidden">
                 <div className="p-8">
@@ -338,9 +434,23 @@ export default function CheckoutPage() {
                       <span>Tạm tính</span>
                       <span className="text-zinc-900 font-bold">{formatPrice(subtotal)}</span>
                     </div>
+
+                    {discount > 0 && (
+                      <div className="flex justify-between items-center text-primary font-medium">
+                        <span>Giảm giá</span>
+                        <span className="font-bold">-{formatPrice(discount)}</span>
+                      </div>
+                    )}
+
                     <div className="flex justify-between items-center text-zinc-600 font-medium">
                       <span>Phí vận chuyển</span>
-                      <span className="text-zinc-900 font-bold">{shipping === 0 ? 'Miễn phí' : formatPrice(shipping)}</span>
+                      {appliedVoucher?.is_freeship ? (
+                        <span className="text-primary font-bold line-through mr-2 inline-flex items-center">
+                          <span className="text-zinc-900 no-underline ml-1">Miễn phí</span>
+                        </span>
+                      ) : (
+                        <span className="text-zinc-900 font-bold">{shipping === 0 ? 'Miễn phí' : formatPrice(shipping)}</span>
+                      )}
                     </div>
                     <div className="flex justify-between items-center text-zinc-600 font-medium border-t border-pink-200/50 pt-4">
                       <span className="text-lg font-bold text-zinc-800">Tổng thanh toán</span>

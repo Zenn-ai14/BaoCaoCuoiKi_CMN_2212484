@@ -37,9 +37,16 @@ export interface CartItem {
 
 export interface Voucher {
   id: string;
-  user_id: string;
+  user_id?: string | null;
   code: string;
-  discount_percent: number;
+  discount_percent?: number | null;
+  discount_amount?: number | null;
+  max_discount_amount?: number | null;
+  is_freeship?: boolean;
+  max_uses?: number;
+  used_count?: number;
+  expires_at?: string | null;
+  min_order_value?: number;
   is_used: boolean;
   created_at: string;
 }

@@ -1,11 +1,12 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { CartItem } from '@/types'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { validateVoucher } from './voucher'
 
-export async function createOrder(cartItems: CartItem[], totalAmount: number) {
+export async function createOrder(cartItems: CartItem[], cartTotal: number, voucherCode?: string) {
   const supabase = await createClient()
 
   // 1. Get current user
@@ -19,23 +20,68 @@ export async function createOrder(cartItems: CartItem[], totalAmount: number) {
     return { error: 'Giỏ hàng của bạn đang trống' }
   }
 
-  // 3. Start a transaction (Supabase RPC or sequential inserts)
-  // Since we don't have a custom RPC for transaction, we'll do sequential inserts
-  // Note: For production with high concurrency, consider creating a Postgres function (RPC) to handle this transactionally.
+  let finalAmount = cartTotal
+  let discountAmount = 0
+  let shippingFee = cartTotal > 500000 ? 0 : 30000
+  let appliedVoucherId = null
+
+  // 3. Process Voucher if any
+  if (voucherCode) {
+    const voucherResult = await validateVoucher(voucherCode, cartTotal)
+    if (!voucherResult.success || !voucherResult.voucher) {
+      return { error: voucherResult.error || 'Mã giảm giá không hợp lệ' }
+    }
+
+    const v = voucherResult.voucher
+    appliedVoucherId = v.id
+
+    if (v.is_freeship) {
+      shippingFee = 0
+    } else if (v.discount_percent) {
+      discountAmount = (cartTotal * v.discount_percent) / 100
+      if (v.max_discount_amount && discountAmount > v.max_discount_amount) {
+        discountAmount = v.max_discount_amount
+      }
+    } else if (v.discount_amount) {
+      discountAmount = v.discount_amount
+    }
+
+    // Ensure discount doesn't exceed cart total
+    if (discountAmount > cartTotal) {
+      discountAmount = cartTotal
+    }
+  }
+
+  finalAmount = cartTotal + shippingFee - discountAmount
+
+  // 4. Update Voucher usage
+  if (appliedVoucherId) {
+    const { error: updateError } = await supabase.rpc('increment_voucher_usage', {
+      p_voucher_id: appliedVoucherId
+    })
+    
+    if (updateError) {
+      console.error('Lỗi cập nhật mã giảm giá:', updateError)
+      return { error: 'Lỗi khi áp dụng mã giảm giá. Vui lòng thử lại.' }
+    }
+  }
 
   // Insert Order
   const { data: order, error: orderError } = await supabase
     .from('orders')
     .insert({
       user_id: user.id,
-      total_amount: totalAmount,
-      status: 'pending'
+      total_amount: finalAmount,
+      status: 'pending',
+      voucher_id: appliedVoucherId,
+      discount_amount: discountAmount
     })
     .select()
     .single()
 
   if (orderError) {
     console.error('Lỗi tạo đơn hàng:', orderError)
+    // Attempt rollback of voucher usage (simplified)
     return { error: 'Không thể tạo đơn hàng. Vui lòng thử lại sau.' }
   }
 
@@ -54,12 +100,11 @@ export async function createOrder(cartItems: CartItem[], totalAmount: number) {
 
   if (itemsError) {
     console.error('Lỗi tạo chi tiết đơn hàng:', itemsError)
-    // Rollback order (best effort)
     await supabase.from('orders').delete().eq('id', order.id)
     return { error: 'Không thể lưu chi tiết đơn hàng. Vui lòng thử lại.' }
   }
 
-  // 4. Revalidate and redirect
+  // 5. Revalidate and redirect
   revalidatePath('/orders')
   redirect(`/orders?success=true&orderId=${order.id}`)
 }

@@ -8,7 +8,8 @@ import {
   Tags, 
   ShoppingCart, 
   Users,
-  BookMarked
+  BookMarked,
+  Ticket
 } from 'lucide-react'
 
 const navItems = [
@@ -18,6 +19,7 @@ const navItems = [
   { name: 'Đơn hàng', href: '/admin/orders', icon: ShoppingCart },
   { name: 'Người dùng', href: '/admin/users', icon: Users },
   { name: 'Blog', href: '/admin/blog', icon: BookMarked },
+  { name: 'Mã giảm giá', href: '/admin/vouchers', icon: Ticket },
 ]
 
 export function AdminSidebar() {

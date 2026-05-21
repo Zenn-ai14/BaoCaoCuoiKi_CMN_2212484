@@ -1,6 +1,7 @@
 'use client'
 
 import { useCartStore } from '@/lib/store/cart'
+import { validateVoucher } from '@/lib/actions/voucher'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
@@ -14,7 +15,9 @@ import { toast } from 'sonner'
 export default function CartPage() {
   const { items, removeItem, updateQuantity, getTotalPrice, clearCart, getTotalItems } = useCartStore()
   const [mounted, setMounted] = useState(false)
-  const [couponCode, setSearchQuery] = useState('')
+  const [couponCode, setCouponCode] = useState('')
+  const [appliedVoucher, setAppliedVoucher] = useState<any>(null)
+  const [isValidating, setIsValidating] = useState(false)
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -39,11 +42,47 @@ export default function CartPage() {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price)
   }
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
+  const subtotal = getTotalPrice()
+  let discount = 0
+  
+  if (appliedVoucher) {
+    if (appliedVoucher.is_freeship) {
+      // Handled in total or just show 0 shipping
+    } else if (appliedVoucher.discount_percent) {
+      discount = (subtotal * appliedVoucher.discount_percent) / 100
+      if (appliedVoucher.max_discount_amount && discount > appliedVoucher.max_discount_amount) {
+        discount = appliedVoucher.max_discount_amount
+      }
+    } else if (appliedVoucher.discount_amount) {
+      discount = appliedVoucher.discount_amount
+    }
+    if (discount > subtotal) discount = subtotal
+  }
+
+  const shipping = (subtotal > 500000 || appliedVoucher?.is_freeship) ? 0 : 30000
+  const total = subtotal + shipping - discount
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault()
-    toast.error('Mã giảm giá không hợp lệ', {
-      description: 'Mã giảm giá này đã hết hạn hoặc không tồn tại.'
-    })
+    if (!couponCode.trim()) return
+
+    setIsValidating(true)
+    const result = await validateVoucher(couponCode, subtotal)
+    
+    if (result.success && result.voucher) {
+      setAppliedVoucher(result.voucher)
+      toast.success('Áp dụng mã giảm giá thành công!')
+    } else {
+      toast.error(result.error || 'Mã giảm giá không hợp lệ')
+      setAppliedVoucher(null)
+    }
+    setIsValidating(false)
+  }
+
+  const handleRemoveVoucher = () => {
+    setAppliedVoucher(null)
+    setCouponCode('')
+    toast.info('Đã gỡ mã giảm giá')
   }
 
   if (items.length === 0) {
@@ -71,10 +110,6 @@ export default function CartPage() {
       </div>
     )
   }
-
-  const subtotal = getTotalPrice()
-  const shipping = subtotal > 500000 ? 0 : 30000
-  const total = subtotal + shipping
 
   return (
     <div className="min-h-screen bg-muted/30 pb-20">
@@ -192,14 +227,32 @@ export default function CartPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-background rounded-[2rem] border p-6 shadow-sm">
                 <h3 className="font-bold mb-4">Mã giảm giá</h3>
-                <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                  <input 
-                    type="text" 
-                    placeholder="Nhập mã coupon..." 
-                    className="flex-1 bg-muted/50 rounded-full px-4 text-sm font-medium border-none focus:ring-2 focus:ring-primary/20 outline-none"
-                  />
-                  <Button type="submit" variant="secondary" className="rounded-full font-bold">Áp dụng</Button>
-                </form>
+                {appliedVoucher ? (
+                  <div className="flex items-center justify-between p-3 rounded-full bg-primary/10 border border-primary/20 px-6">
+                    <div>
+                      <span className="font-bold text-primary">{appliedVoucher.code}</span>
+                      <span className="text-xs text-muted-foreground ml-2">
+                        {appliedVoucher.is_freeship ? '(Freeship)' : appliedVoucher.discount_percent ? `(-${appliedVoucher.discount_percent}%)` : `(-${formatPrice(appliedVoucher.discount_amount)})`}
+                      </span>
+                    </div>
+                    <button onClick={handleRemoveVoucher} className="text-muted-foreground hover:text-destructive">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                    <input 
+                      type="text" 
+                      placeholder="Nhập mã coupon..." 
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      className="flex-1 bg-muted/50 rounded-full px-4 text-sm font-medium border-none focus:ring-2 focus:ring-primary/20 outline-none"
+                    />
+                    <Button type="submit" variant="secondary" className="rounded-full font-bold" disabled={isValidating || !couponCode.trim()}>
+                      {isValidating ? '...' : 'Áp dụng'}
+                    </Button>
+                  </form>
+                )}
               </div>
               <div className="flex flex-col justify-center gap-4 px-4">
                 <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground">
@@ -227,14 +280,18 @@ export default function CartPage() {
                   </div>
                   <div className="flex justify-between items-center text-white/70 font-medium">
                     <span>Phí vận chuyển</span>
-                    <span className="text-white font-bold">{shipping === 0 ? 'Miễn phí' : formatPrice(shipping)}</span>
+                    <span className="text-white font-bold">
+                      {appliedVoucher?.is_freeship ? (
+                        <span className="text-primary">Miễn phí</span>
+                      ) : shipping === 0 ? 'Miễn phí' : formatPrice(shipping)}
+                    </span>
                   </div>
-                  {shipping > 0 && (
+                  {shipping > 0 && !appliedVoucher?.is_freeship && (
                     <p className="text-[10px] text-white/40 italic">Mua thêm {formatPrice(500000 - subtotal)} để được FREE ship</p>
                   )}
                   <div className="flex justify-between items-center text-white/70 font-medium">
                     <span>Giảm giá</span>
-                    <span className="text-emerald-400 font-bold">- {formatPrice(0)}</span>
+                    <span className="text-emerald-400 font-bold">- {formatPrice(discount)}</span>
                   </div>
                   
                   <Separator className="bg-white/10" />
@@ -250,7 +307,7 @@ export default function CartPage() {
 
                 <div className="space-y-3">
                   <Button asChild className="w-full h-14 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 text-lg font-black shadow-lg shadow-black/20 group transition-all hover:-translate-y-1 active:translate-y-0">
-                    <Link href="/checkout">
+                    <Link href={`/checkout${appliedVoucher ? `?voucher=${appliedVoucher.code}` : ''}`}>
                       THANH TOÁN NGAY <CreditCard className="ml-2 h-5 w-5 group-hover:rotate-12 transition-transform" />
                     </Link>
                   </Button>
