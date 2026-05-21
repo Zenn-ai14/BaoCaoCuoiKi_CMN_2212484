@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useState, useTransition, Suspense } from 'react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -30,7 +30,7 @@ import {
   X
 } from 'lucide-react'
 
-export default function CheckoutPage() {
+function CheckoutContent() {
   const { items, getTotalPrice, clearCart, getTotalItems } = useCartStore()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -488,5 +488,18 @@ export default function CheckoutPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={
+      <div className="container mx-auto px-4 py-20 flex flex-col items-center justify-center min-h-[60vh]">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+        <p className="text-muted-foreground font-medium">Đang tải thông tin thanh toán...</p>
+      </div>
+    }>
+      <CheckoutContent />
+    </Suspense>
   )
 }

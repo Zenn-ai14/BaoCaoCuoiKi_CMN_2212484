@@ -1,6 +1,7 @@
 import { Navbar } from './Navbar'
 import { createClient } from '@/lib/supabase/server'
 import { User } from '@/types'
+import { Suspense } from 'react'
 
 export async function Header() {
   const supabase = await createClient()
@@ -44,7 +45,9 @@ export async function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full">
-      <Navbar user={user} initialWishlistCount={wishlistCount} />
+      <Suspense fallback={<div className="h-20 w-full bg-white/50 animate-pulse glass" />}>
+        <Navbar user={user} initialWishlistCount={wishlistCount} />
+      </Suspense>
     </header>
   )
 }

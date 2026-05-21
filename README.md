@@ -7,111 +7,118 @@
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
 ## 📖 1. Tổng quan Dự án
-**BookShop** là một ứng dụng web thương mại điện tử chuyên biệt cho việc mua bán sách, được xây dựng với kiến trúc hiện đại, tập trung vào trải nghiệm người dùng mượt mà và khả năng quản lý mạnh mẽ. Dự án hướng đến việc cung cấp một nền tảng mua sắm hiện đại có phân tách rõ vai trò người dùng và quản trị viên, tích hợp đầy đủ từ khâu duyệt sách, quản lý kệ sách đến thanh toán.
+**BookShop** là một nền tảng thương mại điện tử hiện đại dành riêng cho những người yêu sách. Dự án không chỉ là một trang web bán hàng đơn thuần mà còn là một hệ sinh thái kết nối giữa độc giả và tri thức, tích hợp các yếu tố tương tác (Minigame) và các chiến dịch marketing thông minh (Flash Sale, Voucher).
+
+Hệ thống được xây dựng trên nền tảng **Next.js 15** và **Supabase**, tối ưu hóa tối đa cho hiệu suất, bảo mật và khả năng mở rộng. Với thiết kế hiện đại, responsive hoàn toàn, BookShop mang lại trải nghiệm mua sắm mượt mà trên mọi thiết bị.
 
 ## 🎯 2. Mục tiêu dự án
-- Xây dựng một website có giao diện thân thiện, dễ mở rộng.
-- Hỗ trợ đầy đủ luồng người dùng từ duyệt sách đến mua hàng.
-- Cung cấp khu vực quản trị (Admin) để vận hành nội dung và đơn hàng chuyên nghiệp.
-- Áp dụng mô hình phân quyền rõ ràng giữa khách, người dùng đã đăng nhập và quản trị viên.
-- Tối ưu hóa hiệu suất với Next.js 15 và Turbopack.
+- **Trải nghiệm người dùng:** Giao diện tối giản, sang trọng (Modern & Clean UI), tốc độ tải trang cực nhanh.
+- **Tính năng toàn diện:** Hỗ trợ đầy đủ vòng đời khách hàng từ lúc tìm kiếm đến lúc nhận hàng và đánh giá.
+- **Hệ thống quản trị mạnh mẽ:** Cung cấp bộ công cụ tối ưu cho Admin để vận hành và giám sát toàn bộ hoạt động kinh doanh.
+- **Tính bảo mật:** Áp dụng Row Level Security (RLS) của Supabase và bảo mật Server-side tuyệt đối với Server Actions.
 
 ---
 
 ## ✨ 3. Phân tích Chức năng Chi tiết
 
-### 3.1. Nhóm chức năng Công khai & Xác thực
-- **Trang chủ:** Hiển thị Hero Carousel, sách mới nổi bật và các chiến dịch Flash Sale.
-- **Tìm kiếm & Lọc:** Tìm kiếm sách theo tên, tác giả hoặc thể loại (hỗ trợ tìm kiếm không dấu).
-- **Xác thực (Auth):** Đăng ký, đăng nhập an toàn qua Supabase Auth.
-- **Middleware/Proxy:** Tự động bảo vệ các tuyến đường nhạy cảm và quản lý session.
+### 3.1. Nhóm chức năng Khách hàng (Public & Customer)
+- **Trang chủ (Home):** 
+  - Banner Hero Carousel bắt mắt.
+  - Danh sách sách mới nhất, sách bán chạy.
+  - Các bài viết Blog tiêu biểu.
+- **Tìm kiếm & Lọc:**
+  - Tìm kiếm thông minh theo tên sách, tác giả (hỗ trợ không dấu, không phân biệt hoa thường).
+  - Gợi ý kết quả ngay khi người dùng đang nhập (Search Suggestion).
+  - Lọc sách theo danh mục (Văn học, Kinh tế, Kỹ năng, Thiếu nhi...).
+- **Chi tiết sản phẩm:**
+  - Thông tin chi tiết, giá cả, tồn kho.
+  - Hệ thống Đánh giá (Review) và Xếp hạng (Rating) từ người dùng.
+  - Gợi ý sách cùng thể loại.
+- **Giỏ hàng & Voucher:**
+  - Quản lý giỏ hàng linh hoạt (Zustand).
+  - Áp dụng mã giảm giá (Voucher) ngay tại giỏ hàng với thông tin giảm giá hiển thị trực quan.
+- **Thanh toán (Checkout):**
+  - Tích hợp thông tin giao hàng, ghi chú.
+  - Tự động kế thừa Voucher đã áp dụng.
+  - Phương thức thanh toán đa dạng: COD (Tiền mặt) và Chuyển khoản (VietQR).
+- **Kệ sách & Tương tác:**
+  - **Reading List:** Phân loại sách theo trạng thái (Muốn đọc, Đang đọc, Đã đọc).
+  - **Wishlist:** Danh sách sách yêu thích.
+  - **Minigame:** Trò chơi Ghép hình (Puzzle) giúp giải trí và nhận Voucher tự động vào ví.
+- **Blog:** Xem các bài viết review, tin tức sách với giao diện hiện đại.
 
-### 3.2. Nhóm chức năng Người dùng (Customer)
-- **Chi tiết sách:** Xem thông tin, đánh giá, rating và sách cùng thể loại.
-- **Giỏ hàng (Cart):** Thêm/xóa/cập nhật sản phẩm, tự động lưu trạng thái (Zustand + LocalStorage).
-- **Kệ sách (Reading List):** Quản lý trạng thái đọc cá nhân (Muốn đọc, Đang đọc, Đã đọc).
-- **Yêu thích (Wishlist):** Lưu trữ các sách quan tâm.
-- **Thanh toán (Checkout):** Xác nhận đơn hàng, áp dụng Voucher và chọn phương thức thanh toán (COD/Bank).
-- **Quản lý Đơn hàng:** Theo dõi lịch sử và trạng thái đơn hàng.
-- **Hồ sơ (Profile):** Cập nhật thông tin cá nhân và quản lý voucher đã nhận.
+### 3.2. Nhóm chức năng Quản trị (Admin)
+- **Bảng điều khiển (Dashboard):**
+  - Tổng quan doanh thu theo thời gian.
+  - Thống kê số lượng đơn hàng, người dùng mới.
+  - Biểu đồ tăng trưởng trực quan.
+- **Quản lý Sách:** 
+  - CRUD (Thêm, Sửa, Xóa mềm) sách.
+  - Quản lý ảnh bìa qua Supabase Storage.
+- **Quản lý Danh mục:** Tổ chức hệ thống phân loại sách.
+- **Quản lý Đơn hàng:** Xem chi tiết đơn hàng, cập nhật trạng thái xử lý (Đang xử lý, Đang giao, Đã giao, Đã hủy).
+- **Quản lý Voucher:**
+  - Tạo mã giảm giá (phần trăm hoặc số tiền cố định).
+  - Mã miễn phí vận chuyển (Freeship).
+  - Thiết lập đơn hàng tối thiểu, mức giảm tối đa, số lượt dùng và ngày hết hạn.
+- **Quản lý Blog:** Soạn thảo bài viết với trình soạn thảo giàu tính năng.
+- **Quản lý Người dùng:** Giám sát thông tin và quyền hạn các tài khoản trong hệ thống.
 
-### 3.3. Nhóm chức năng Quản trị (Admin)
-- **Dashboard:** Thống kê doanh thu, đơn hàng và người dùng mới.
-- **Quản lý Sách & Danh mục:** CRUD (Thêm, Sửa, Xóa) sách và các thể loại sách.
-- **Quản lý Đơn hàng:** Cập nhật trạng thái xử lý đơn hàng từ khách hàng.
-- **Quản lý Người dùng:** Giám sát danh sách tài khoản hệ thống.
-- **Quản lý Blog:** Soạn thảo và đăng tải các bài viết review sách.
-
-### 3.4. Nhóm chức năng Marketing & Tương tác
-- **Flash Sale:** Hệ thống giảm giá theo thời gian thực với đồng hồ đếm ngược.
-- **Minigame:** Trò chơi ghép hình giúp người dùng nhận Voucher giảm giá tự động.
-
----
-
-## 🛠️ 4. Kiến trúc Kỹ thuật & Tech Stack
-
-### Frontend & UI
-- **Framework:** Next.js 15 (App Router, Server Actions).
-- **Styling:** Tailwind CSS + Shadcn/UI (Base-Nova style).
-- **Animations:** Framer Motion & Lucide Icons.
-- **State Management:** Zustand (Cart Store).
-- **Form:** React Hook Form + Zod.
-
-### Backend & Database
-- **BaaS:** Supabase (Postgres, Auth, Storage).
-- **Database Schema:**
-  - `books`, `categories`, `users`
-  - `orders`, `order_items`
-  - `wishlist`, `reading_status`
-  - `campaigns`, `vouchers`, `posts` (Blog)
-
----
-
-## 📁 5. Cấu trúc Thư mục Chính
-- `src/app`: Chứa toàn bộ các trang (Routes) và layouts.
-- `src/components`: Các UI components (Admin, Books, Common, UI).
-- `src/lib/actions`: Server Actions xử lý logic nghiệp vụ phía máy chủ.
-- `src/lib/supabase`: Cấu hình kết nối và Middleware.
-- `src/lib/store`: Quản lý trạng thái client (Zustand).
-- `src/types`: Định nghĩa các interface TypeScript.
-- `supabase/migrations`: Các tệp SQL khởi tạo cấu trúc database.
+### 3.3. Nhóm chức năng Marketing
+- **Flash Sale:** Tạo các chiến dịch giảm giá sâu theo khung giờ, có đồng hồ đếm ngược (Countdown Timer) tạo hiệu ứng thúc đẩy mua hàng.
+- **Hệ thống Voucher thông minh:** Phân loại mã chung cho toàn sàn và mã cá nhân dành riêng cho người dùng thắng minigame.
 
 ---
 
-## ⚙️ 6. Hướng dẫn Cài đặt & Triển khai
+## 🛠️ 4. Kiến trúc Kỹ thuật (Tech Stack)
 
-### 1. Cài đặt Cục bộ (Local Setup)
-1. **Clone repository:**
+### Frontend
+- **Framework:** Next.js 15 (App Router) - Sử dụng Turbopack cho tốc độ phát triển cực nhanh.
+- **Ngôn ngữ:** TypeScript (Type-safety tuyệt đối).
+- **UI & Styling:** Tailwind CSS + Shadcn/UI + Framer Motion.
+- **State Management:** Zustand (Giỏ hàng và trạng thái cục bộ).
+
+### Backend & DevOps
+- **BaaS (Backend as a Service):** Supabase.
+- **Database:** PostgreSQL với hệ thống 18+ migrations xử lý logic phức tạp.
+- **Authentication:** Supabase Auth (Email/Password).
+- **Storage:** Supabase Storage (Lưu trữ ảnh bìa sách, avatar).
+- **Bảo mật:** 
+  - Row Level Security (RLS).
+  - PostgreSQL Functions (SECURITY DEFINER) bảo vệ logic nhạy cảm.
+- **Deployment:** Vercel (Tối ưu hóa CI/CD, Suspense rendering).
+
+---
+
+## ⚙️ 5. Hướng dẫn Cài đặt
+
+1. **Clone dự án:**
    ```bash
-   git clone [URL_CUA_BAN]
+   git clone [URL_REPOSITORY]
    cd 2212484_MXT_WebsiteCaNhan1
    ```
-2. **Cài đặt dependencies:**
+2. **Cài đặt thư viện:**
    ```bash
    npm install
    ```
-3. **Cấu hình file `.env.local`:**
+3. **Biến môi trường (`.env.local`):**
    ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_key
-   SUPABASE_SERVICE_ROLE_KEY=your_admin_key
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
    ```
-4. **Chạy ứng dụng:**
+4. **Khởi chạy:**
    ```bash
    npm run dev
    ```
 
-### 2. Triển khai lên Vercel
-- Kết nối GitHub repository với Vercel.
-- Cấu hình các biến môi trường tương tự như `.env.local`.
-- Vercel sẽ tự động nhận diện và deploy ứng dụng.
-
 ---
 
-## 📄 7. Thông tin Tác giả & Giấy phép
+## 📄 6. Thông tin Tác giả
 - **Tác giả:** Mai Xuân Trưởng
 - **MSSV:** 2212484
 - **Đồ án:** Công nghệ mới trong phát triển phần mềm
+- **Giảng viên hướng dẫn:** [Tên Giảng Viên]
+- **Trường:** [Tên Trường/Khoa]
 
 ---
-*Cập nhật lần cuối: 20/05/2026*
+*Dự án được thực hiện với mục tiêu áp dụng các công nghệ mới nhất trong hệ sinh thái JavaScript/TypeScript để giải quyết bài toán thương mại điện tử thực tế.*
