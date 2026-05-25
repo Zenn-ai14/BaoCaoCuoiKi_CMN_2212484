@@ -80,17 +80,21 @@ Hệ thống được xây dựng trên nền tảng **Next.js 15** và **Supaba
 
 ### Backend & DevOps
 - **BaaS (Backend as a Service):** Supabase.
-- **Database:** PostgreSQL với hệ thống 18+ migrations xử lý logic phức tạp.
+- **Database:**Supabase, PostgreSQL với hệ thống 18+ migrations xử lý logic phức tạp.
 - **Authentication:** Supabase Auth (Email/Password).
 - **Storage:** Supabase Storage (Lưu trữ ảnh bìa sách, avatar).
 - **Bảo mật:** 
   - Row Level Security (RLS).
   - PostgreSQL Functions (SECURITY DEFINER) bảo vệ logic nhạy cảm.
+- **Containerization:** Docker & Docker Compose (Tối ưu hóa môi trường nhất quán).
+- **Optimization:** Multi-stage Build + Next.js Standalone Mode (Giảm 80% dung lượng Image).
 - **Deployment:** Vercel (Tối ưu hóa CI/CD, Suspense rendering).
 
 ---
 
 ## ⚙️ 5. Hướng dẫn Cài đặt
+
+### Cách 1: Chạy trực tiếp trên máy (Yêu cầu Node.js >= 20)
 
 1. **Clone dự án:**
    ```bash
@@ -111,14 +115,29 @@ Hệ thống được xây dựng trên nền tảng **Next.js 15** và **Supaba
    npm run dev
    ```
 
+### Cách 2: Chạy bằng Docker (Khuyên dùng cho Deployment)
+
+Dự án đã được tích hợp sẵn Docker giúp bạn khởi chạy nhanh chóng mà không cần cài đặt Node.js trên máy.
+
+1. **Chuẩn bị file `.env.local`**: Đảm bảo bạn đã cấu hình các biến Supabase như ở Cách 1.
+2. **Khởi chạy bằng Docker Compose**:
+   ```bash
+   docker-compose up --build -d
+   ```
+3. **Truy cập**: Ứng dụng sẽ chạy tại `http://localhost:3000`.
+
+**Lưu ý về Docker:**
+- Image được tối ưu hóa bằng **Multi-stage build** và chế độ **Standalone** của Next.js để có dung lượng nhỏ nhất.
+- Docker sẽ tự động đọc các biến môi trường từ file `.env.local`.
+
 ---
 
 ## 📄 6. Thông tin Tác giả
 - **Tác giả:** Mai Xuân Trưởng
 - **MSSV:** 2212484
 - **Đồ án:** Công nghệ mới trong phát triển phần mềm
-- **Giảng viên hướng dẫn:** [Tên Giảng Viên]
-- **Trường:** [Tên Trường/Khoa]
+- **Giảng viên hướng dẫn:** Nguyễn Trọng Hiếu
+- **Trường:** Khoa Công nghệ thông tin - Trường Đại Học Đà Lạt
 
 ---
 *Dự án được thực hiện với mục tiêu áp dụng các công nghệ mới nhất trong hệ sinh thái JavaScript/TypeScript để giải quyết bài toán thương mại điện tử thực tế.*

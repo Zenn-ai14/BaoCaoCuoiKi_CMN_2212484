@@ -21,10 +21,14 @@ export default function ReviewForm({ bookId }: { bookId: string }) {
     
     startTransition(async () => {
       try {
-        await submitReview(bookId, formData)
-        setSuccess(true)
-        setRating(5)
-        ;(e.target as HTMLFormElement).reset()
+        const result = await submitReview(bookId, formData)
+        if (result?.error) {
+          setError(result.error)
+        } else {
+          setSuccess(true)
+          setRating(5)
+          ;(e.target as HTMLFormElement).reset()
+        }
       } catch (err: any) {
         setError(err.message || 'Đã xảy ra lỗi.')
       }

@@ -8,14 +8,14 @@ export async function submitReview(bookId: string, formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) {
-    throw new Error('Bạn cần đăng nhập để gửi đánh giá.')
+    return { error: 'Bạn cần đăng nhập để gửi đánh giá.' }
   }
 
   const rating = parseInt(formData.get('rating') as string)
   const comment = formData.get('comment') as string
 
   if (isNaN(rating) || rating < 1 || rating > 5) {
-    throw new Error('Đánh giá không hợp lệ.')
+    return { error: 'Đánh giá không hợp lệ.' }
   }
 
   const { error } = await supabase
@@ -29,9 +29,9 @@ export async function submitReview(bookId: string, formData: FormData) {
 
   if (error) {
     if (error.code === '23505') { // Unique violation
-      throw new Error('Bạn đã đánh giá cuốn sách này rồi.')
+      return { error: 'Bạn đã đánh giá cuốn sách này rồi.' }
     }
-    throw new Error(error.message)
+    return { error: error.message }
   }
 
   // Cập nhật điểm đánh giá trung bình cho sách (Optional, có thể dùng trigger trong DB)
@@ -46,4 +46,5 @@ export async function submitReview(bookId: string, formData: FormData) {
   }
 
   revalidatePath(`/books/${bookId}`)
+  return { success: true }
 }

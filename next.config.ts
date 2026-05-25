@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   /* config options here */
   serverExternalPackages: [],
   images: {
@@ -44,6 +45,10 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'nhasachnamlong.vn',
+      },
+      {
+        protocol: 'https',
+        hostname: 'dtv-ebook.com.vn',
       },
       {
         protocol: 'https',

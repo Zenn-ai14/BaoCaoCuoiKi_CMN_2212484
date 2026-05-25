@@ -13,9 +13,6 @@ import { useTransition, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 
-// Correcting the imports
-import NextImage from 'next/image'
-
 interface BookCardProps {
   book: Book
   isWishlistedInitial?: boolean
@@ -64,7 +61,6 @@ export function BookCard({ book, isWishlistedInitial = false }: BookCardProps) {
     })
   }
 
-  // Fallback image if cover_image_url is not provided
   const imageUrl = book.cover_image_url || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=800&auto=format&fit=crop'
 
   return (
